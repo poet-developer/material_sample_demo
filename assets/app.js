@@ -224,9 +224,9 @@
     $('#level-note').innerHTML = note;
     $('#gallery-status').textContent = all.length
       ? `${c.code} ${c.ko} · ${fmt(all.length)}세트 중 ${fmt(vis.length)}세트 표시 (합성 ${fmt(all.reduce((a, s) => a + s.v.length, 0))}장)`
-      : '샘플 페이지에는 3211 굴착기 이미지만 있습니다.';
+      : '이 조건에 해당하는 이미지가 없습니다.';
     if (!all.length) {
-      $('#gallery').innerHTML = `<p class="gallery-empty">이 샘플 페이지에는 3211 굴착기 이미지만 포함되어 있습니다. <button type="button" class="chip" data-sample>3211 굴착기 보기</button></p>`;
+      $('#gallery').innerHTML = `<p class="gallery-empty">${c.code} ${esc(c.ko)}의 ${state.level === 'all' ? '' : `Level ${LV[state.level].n} `}합성 이미지가 아직 없습니다. 다른 Level을 선택해 주세요.</p>`;
       $('#gallery-more').innerHTML = '';
       return;
     }
@@ -252,7 +252,6 @@
     if (btn) btn.focus({ preventScroll: true });
   });
   $('#gallery').addEventListener('click', e => {
-    if (e.target.closest('[data-sample]')) return selectCode('3211', true);
     const b = e.target.closest('[data-open]');
     if (b) openViewer(+b.dataset.open, +b.dataset.v, b);
   });
@@ -291,7 +290,7 @@
     const n = D.imageCount;
     const btn = $('#dl-all-btn');
     btn.innerHTML = `${DL_ICON}전체 이미지 내려받기`;
-    btn.dataset.desc = `기인물 ${codes.length}종 · Level 1~4 합성 이미지 ${fmt(n)}장과 생성 조건 파일(_syn_meta.json)을 synthetic/{코드}/level1~4 구조 그대로 묶은 ZIP입니다 · 약 ${fmtSize(total)}`;
+    btn.dataset.desc = `기인물 ${codes.length}종 · Level 1~4 합성 이미지 ${fmt(n)}장과 생성 조건 파일(_syn_meta.json)을 material_synthetic/{코드}/level1~4 구조 그대로 묶은 ZIP입니다 · 약 ${fmtSize(total)}`;
     $('#dl-all-meta').innerHTML = `${codes.length}종 · ${fmt(n)}장 · 약 ${fmtSize(total)} <span class="virtual">DEMO · 가상 링크</span>`;
   })();
   document.addEventListener('click', e => {
@@ -461,6 +460,54 @@
     $('#stats').addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); show(el, r.right, r.bottom); } });
     $('#stats').addEventListener('focusout', hide);
     addEventListener('scroll', hide, { passive: true });
+  })();
+
+  /* ── 실제 작업 예시 (작업 요청서) ─────── */
+  (() => {
+    const E = window.GOLD_EXAMPLES;
+    if (!E || !$('#examples')) return;
+    const G = 'assets/Gold_Dataset/';
+    const VIEWS = {
+      overlay: ['BBox · ROI', r => `assets/examples/${r.image_id}_overlay.jpg`, r => '초록색은 Bounding Box, 파란색은 Square ROI입니다. ' + (r.padding_required === 'true'
+        ? 'ROI가 이미지 경계를 벗어나 좌표는 그대로 두고 패딩 필요로 기록합니다.' : '원본에서 굴착기 주변만 잘라 표시했으며, 좌표는 원본 전체 기준입니다.')],
+      mask: ['Binary Mask', r => G + r.mask_path, () => '객체 255, 배경 0인 단일 채널 PNG입니다.'],
+      rgba: ['RGBA', r => G + r.rgba_path, () => '마스크를 Alpha 채널로 쓴 투명 배경 PNG입니다.'],
+    };
+    let cur = 0, view = 'overlay';
+    const btn = (attr, val, on, label) => `<button type="button" class="level-tab" data-${attr}="${val}" aria-pressed="${on}">${label}</button>`;
+    const yn = v => v === 'true' ? '예' : v === 'false' ? '아니요' : '기록 없음';
+    function render() {
+      const r = E.rows[cur], [label, src, cap] = VIEWS[view];
+      $('#ex-tabs').innerHTML = E.rows.map((x, i) => btn('ex', i, i === cur, `${x.image_id} · L${x.image_type.slice(5)} ${LV[x.image_type.toLowerCase()].name}`)).join('');
+      $('#ex-views').innerHTML = Object.entries(VIEWS).map(([k, v]) => btn('view', k, k === view, v[0])).join('');
+      $('#ex-stage').dataset.view = view;
+      $('#ex-img').src = src(r);
+      $('#ex-img').alt = `${r.image_id} ${r.label_ko} ${label}`;
+      $('#ex-caption').textContent = cap(r);
+      const kv = [
+        ['원본 크기', `${fmt(r.image_width)} × ${fmt(r.image_height)} px`],
+        ['BBox', `x ${r.bbox_x}, y ${r.bbox_y}, ${r.bbox_width} × ${r.bbox_height}`],
+        ['Square ROI', `x ${r.square_x}, y ${r.square_y}, 한 변 ${r.square_size}`],
+        ['패딩 필요', yn(r.padding_required)], ['마스크 면적', `${fmt(r.mask_area)} px`],
+        ['가림', yn(r.occluded)], ['잘림', yn(r.truncated)], ['상태값', r.annotation_status], ['비고', r.note],
+      ];
+      $('#ex-meta').innerHTML = `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        <ul class="check-list ex-checks">${E.checks.map(c => `<li><span class="ok" aria-hidden="true">✓</span>${esc(c)}</li>`).join('')}</ul>
+        <div class="osh-actions">
+          <a class="dl-link" download href="${G + r.mask_path}">${DL_ICON}마스크</a>
+          <a class="dl-link" download href="${G + r.rgba_path}">${DL_ICON}RGBA</a>
+          <a class="dl-link" download href="${G}annotations.csv">${DL_ICON}annotations.csv</a>
+        </div>`;
+    }
+    $('#examples').addEventListener('click', e => {
+      const b = e.target.closest('[data-ex], [data-view]');
+      if (!b || b.id === 'ex-stage') return;
+      const attr = b.dataset.ex != null ? 'ex' : 'view', val = b.dataset[attr];
+      if (attr === 'ex') cur = +val; else view = val;
+      render();
+      $(`#examples button[data-${attr}="${val}"]`).focus({ preventScroll: true });
+    });
+    render();
   })();
 
   /* ── 전체 렌더 ──────────────────────── */

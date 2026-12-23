@@ -13,10 +13,14 @@
 
   <header class="osh-header">
     <div class="osh-container osh-header-inner">
-      <a class="osh-brand" href="#top">
+      <a class="osh-brand" href="index.html" aria-label="기인물 · 보호구 조회 홈">
         <span class="osh-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>기인물 조회<small>산업재해 기인물 골든 데이터셋 · 합성 샘플 뷰어</small></span>
+        <span>기인물 · 보호구 조회<small>산업안전 골든 데이터셋 · 합성 샘플 뷰어</small></span>
       </a>
+      <nav class="mode-switch" aria-label="조회 모드">
+        <a href="index.html" aria-current="page">기인물</a>
+        <a href="ppe.html">보호구</a>
+      </nav>
       <nav class="osh-actions app-nav" aria-label="페이지 안내">
         <a class="osh-link" href="#why">개요</a>
         <a class="osh-link" href="#stats">통계</a>
@@ -48,14 +52,14 @@
         <div class="stat"><dt>기인물 코드</dt><dd id="stat-codes">–</dd><span>OIICS 중·소·세분류</span></div>
         <div class="stat"><dt>환경 Level</dt><dd>4</dd><span>일반 · 복합 · 가림 · 특수</span></div>
         <div class="stat"><dt>원본 기준 세트</dt><dd id="stat-sets">–</dd><span>원본 1장당 합성 3장</span></div>
-        <div class="stat"><dt>합성 이미지</dt><dd id="stat-images">–</dd><span>synthetic/ 폴더 전체</span></div>
+        <div class="stat"><dt>합성 이미지</dt><dd id="stat-images">–</dd><span>material_synthetic/ 폴더 전체</span></div>
       </dl>
     </section>
 
     <!-- ── 데이터셋 통계 ─────────────────────────────── -->
     <section id="stats" class="osh-section" aria-labelledby="stats-title">
       <h2 id="stats-title" class="osh-heading">기인물 이미지 데이터셋 통계</h2>
-      <p class="osh-copy osh-muted section-lead">코드표(<code>list.csv</code>)와 <code>synthetic/</code> 폴더를 직접 세어 만든 그래프입니다. 막대·칸에 마우스를 올리면 자세한 수치가, 누르면 해당 이미지 조회 화면이 열립니다.</p>
+      <p class="osh-copy osh-muted section-lead">코드표(<code>list.csv</code>)와 <code>material_synthetic/</code> 폴더를 직접 세어 만든 그래프입니다. 막대·칸에 마우스를 올리면 자세한 수치가, 누르면 해당 이미지 조회 화면이 열립니다.</p>
       <div class="stats-grid">
         <article class="osh-card viz-card" aria-labelledby="viz-cov-title">
           <h3 class="osh-card-title" id="viz-cov-title">OIICS 전체 대비 구축 범위</h3>
@@ -155,7 +159,7 @@
     <!-- ── Level 안내 ────────────────────────────────── -->
     <section id="levels" class="osh-section" aria-labelledby="levels-title">
       <h2 id="levels-title" class="osh-heading">synthetic 이미지의 Level 1~4 구분</h2>
-      <p class="osh-copy osh-muted section-lead">모든 기인물 이미지는 촬영 환경의 난이도에 따라 4단계로 나뉘어 <code>synthetic/{코드}/level1~4/</code>에 들어 있습니다. 각 Level은 모델의 서로 다른 능력을 평가하기 위해 설계되었습니다.</p>
+      <p class="osh-copy osh-muted section-lead">모든 기인물 이미지는 촬영 환경의 난이도에 따라 4단계로 나뉘어 <code>material_synthetic/{코드}/level1~4/</code>에 들어 있습니다. 각 Level은 모델의 서로 다른 능력을 평가하기 위해 설계되었습니다.</p>
       <div class="level-grid" id="level-cards"><!-- app.js --></div>
       <div class="osh-panel synth-panel">
         <h3 class="osh-card-title">합성 이미지는 어떻게 만들어졌나요?</h3>
@@ -203,6 +207,83 @@
       </div>
 
 
+      <article class="osh-card example-card" id="examples" aria-labelledby="ex-title">
+        <h3 class="osh-card-title" id="ex-title">실제 작업 예시 · 3211 굴착기</h3>
+        <p class="osh-copy osh-muted">작업 요청서에 실린 예시 2건의 산출물입니다. 좌표와 면적은 모두 Binary Mask에서 자동 계산한 값입니다.</p>
+        <div class="level-tabs" role="group" aria-label="예시 이미지 선택" id="ex-tabs"></div>
+        <div class="ex-body">
+          <div>
+            <div class="level-tabs" role="group" aria-label="산출물 선택" id="ex-views"></div>
+            <div class="ex-stage" id="ex-stage"><img id="ex-img" alt=""></div>
+            <p class="osh-help" id="ex-caption" aria-live="polite"></p>
+          </div>
+          <div id="ex-meta"></div>
+        </div>
+      </article>
+
+      <div class="osh-card rules-card">
+        <h3 class="osh-card-title">올바른 마스크와 잘못된 마스크</h3>
+        <div class="rules">
+          <figure><svg viewBox="0 0 160 90" role="img" aria-label="프레임 안쪽이 비어 있는 마스크"><rect width="160" height="90" fill="#0b1626"/><path fill="#fff" fill-rule="evenodd" d="M45 12h70v46h10v20H35V58h10zM60 26v32h40V26z"/></svg><figcaption><b class="ok">올바름</b> 객체 내부 빈 공간은 배경으로 처리</figcaption></figure>
+          <figure><svg viewBox="0 0 160 90" role="img" aria-label="프레임 안쪽까지 채운 마스크"><rect width="160" height="90" fill="#0b1626"/><path fill="#fff" d="M45 12h70v46h10v20H35V58h10z"/><path fill="#e88f88" d="M60 26h40v32H60z"/></svg><figcaption><b class="no">잘못됨</b> 내부 빈 공간까지 포함</figcaption></figure>
+          <figure><svg viewBox="0 0 160 90" role="img" aria-label="가려진 가운데를 비운 마스크"><rect width="160" height="90" fill="#0b1626"/><path fill="#fff" d="M25 24h40v42H25zM95 24h40v42H95z"/></svg><figcaption><b class="ok">올바름</b> 다른 객체에 가려진 영역 제외</figcaption></figure>
+          <figure><svg viewBox="0 0 160 90" role="img" aria-label="가려진 가운데를 추정해 채운 마스크"><rect width="160" height="90" fill="#0b1626"/><path fill="#fff" d="M25 24h110v42H25z"/><path fill="#e88f88" d="M65 24h30v42H65z"/></svg><figcaption><b class="no">잘못됨</b> 가려진 영역을 추정해 포함</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="osh-workspace deliv-detail">
+        <div class="osh-card">
+          <h3 class="osh-card-title">라벨링 기준 요약</h3>
+          <ul class="check-list">
+            <li><span class="ok" aria-hidden="true">✓</span>원본의 해상도·비율·좌표 체계 유지</li>
+            <li><span class="ok" aria-hidden="true">✓</span>코드의 명칭·정의에 맞는 객체만 라벨링</li>
+            <li><span class="ok" aria-hidden="true">✓</span>여러 객체는 객체별 독립 마스크 + 고유 <code>object_id</code></li>
+            <li><span class="no" aria-hidden="true">✕</span>가려진 부분을 추정해 채우지 않음 (Level 3 주의)</li>
+            <li><span class="no" aria-hidden="true">✕</span>객체 내부 빈 공간·배경, 그림자·반사상 포함하지 않음</li>
+            <li><span class="no" aria-hidden="true">✕</span>원본 색상·형태 임의 보정 금지</li>
+          </ul>
+          <h3 class="osh-card-title sub">작업 상태값 <code>annotation_status</code></h3>
+          <div class="osh-table-scroll" tabindex="0" role="region" aria-label="작업 상태값 표">
+            <table class="osh-table">
+              <thead><tr><th scope="col">상태값</th><th scope="col">의미</th></tr></thead>
+              <tbody>
+                <tr><td><code>VALID</code></td><td>대상 객체 식별 및 라벨링 완료</td></tr>
+                <tr><td><code>UNCERTAIN</code></td><td>식별 또는 분류가 불명확함</td></tr>
+                <tr><td><code>MISMATCH</code></td><td>제공된 코드와 일치하지 않음</td></tr>
+                <tr><td><code>NO_OBJECT</code></td><td>이미지에 대상 객체가 없음</td></tr>
+                <tr><td><code>INVALID_IMAGE</code></td><td>손상·품질 문제로 작업 불가</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="osh-card">
+          <h3 class="osh-card-title">반환 폴더 구성</h3>
+<pre class="tree" aria-label="디렉터리 구성 예시">Gold_Dataset/
+├─ <b>{oiics_code}</b>/          예: 3211/
+│  ├─ original/   {image_id}.jpg
+│  ├─ masks/      {image_id}_{object_id}_mask.png
+│  └─ rgba/       {image_id}_{object_id}_rgba.png
+└─ annotations.csv</pre>
+          <h3 class="osh-card-title sub">자동 정합성 검증 항목</h3>
+          <ul class="check-list">
+            <li><span class="ok" aria-hidden="true">✓</span>Binary Mask ↔ RGBA Alpha 채널 일치</li>
+            <li><span class="ok" aria-hidden="true">✓</span>Binary Mask ↔ Bounding Box 좌표 일치</li>
+            <li><span class="ok" aria-hidden="true">✓</span>Bounding Box ↔ Square ROI 산출식 일치</li>
+            <li><span class="ok" aria-hidden="true">✓</span>객체 픽셀 수 ↔ <code>mask_area</code> 일치</li>
+            <li><span class="ok" aria-hidden="true">✓</span>원본 ↔ 마스크 해상도, 이미지·객체 ID 일치</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="osh-card qa-card">
+        <h3 class="osh-card-title">품질 관리 절차</h3>
+        <ol class="qa">
+          <li><b>사전 파일럿</b><span>대표 기인물 샘플을 먼저 라벨링하고, 연구진 피드백으로 포함·제외 기준과 산출물 규격을 확정합니다.</span></li>
+          <li><b>외주 업체 자체 검수</b><span>식별 오류·누락, 외곽 정확성, 빈 공간 제거, 가림 영역 임의 복원, 파일 규격, 산출물 간 정합성, 메타데이터 누락·식별자 중복을 확인합니다.</span></li>
+          <li><b>연구진 최종 검수</b><span>OpenCV 자동 검증과 육안 검수를 거치며, 오류가 있으면 수정을 요청합니다. 통과한 데이터만 골든 데이터셋으로 확정합니다.</span></li>
+        </ol>
+      </div>
+
       <details class="osh-card schema">
         <summary>annotations.csv 필드 24개 전체 보기</summary>
         <div class="osh-table-scroll" tabindex="0" role="region" aria-label="메타데이터 필드 표">
@@ -218,7 +299,7 @@
   <footer class="osh-footer">
     <div class="osh-container footer-inner">
       <span>기인물 이미지 조회 DEMO · OSH Family Design v1.0</span>
-      <span>이미지는 모두 합성 예시이며, 마스킹 산출물 다운로드 링크는 가상 링크입니다.</span>
+      <span>조회 이미지는 합성 예시입니다. 마스킹 산출물은 작업 예시 2건만 실제 파일이며, 나머지 다운로드 링크는 가상 링크입니다.</span>
     </div>
   </footer>
 
@@ -257,6 +338,7 @@
 
   <div class="viz-tip" id="viz-tip" role="tooltip" hidden></div>
   <script src="assets/data.js"></script>
+  <script src="assets/examples.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
